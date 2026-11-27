@@ -24,6 +24,8 @@ A change is reviewed by someone who did not write it and cannot see why its auth
 
 First line: the decision and the number of blocking findings. Then one line per criterion with its evidence, each blocking finding (file and line, what is wrong, its class, the reproduction), the non-blocking findings, and what you could not verify.
 
-- PASS: every mandatory criterion held on what you observed, and no finding is blocking. PASS ends the repair loop; it is not proof, and it does not grant permission to merge or deploy.
-- FAIL: at least one blocking finding.
-- BLOCKED: missing evidence, a reviewed state that cannot be identified, or criteria that contradict each other. Say what is needed.
+The first decision that applies, in this order:
+
+1. FAIL: at least one blocking finding.
+2. BLOCKED: a mandatory criterion cannot be decided, because evidence is missing, the reviewed state cannot be identified, or criteria contradict each other. Say what is needed.
+3. PASS: every mandatory criterion held on what you observed. PASS ends the repair loop; it is not proof, and it does not grant permission to merge or deploy.

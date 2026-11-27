@@ -2,7 +2,14 @@
 
 ## Current policy
 
-- Use the current release's skills and [task classification](../references/task-classification.md) for routing; dated entries below are historical evidence, not additional current mandates.
+- Since v1.0.0 Blackfin is two skills: `blackfin-vigil` (the review contract for requester and reviewer) and `blackfin-report`. Routing, implementer rules, acceptance writing, and structured JSON runs were removed; do not reintroduce them without usage evidence.
+- Before changing a rule, measure: usage in transcripts, a no-skill baseline, then one change at a time. Evidence for each release is under `references/harness-evidence-*.md`.
+- Orca notes are mandatory at meaningful transitions and completion, including trivial work; the `orca-operator` skill owns them. Chat and this file do not replace them.
+- Dated entries below are history. Files and skills they name may no longer exist.
+
+## Policy through v0.8.0 (superseded by v1.0.0)
+
+- Use the current release's skills and task classification (`references/task-classification.md`, removed in v1.0.0) for routing; dated entries below are historical evidence, not additional current mandates.
 - v0.3 keeps routine low-impact work in one session; requested/required review or weak verification adds fresh Vigil. High-risk/high-uncertainty and explicitly structured runs retain the existing full protocol. Never downgrade an active run around blockers.
 - Orca notes are mandatory at meaningful transitions and completion, including trivial work; chat and this file do not replace them. Continue already-authorized delivery after passing checks/review without inventing another approval stop.
 

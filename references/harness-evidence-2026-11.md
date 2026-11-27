@@ -66,7 +66,7 @@ Kept, as the things a model cannot infer: when a review is worth a second pass, 
 
 ## Review of this release
 
-A fresh Opus 5.5 reviewer, started without the author's conversation and given the acceptance, the commit, and the commands with their output, returned PASS with no blocking finding at cee574d. Its three non-blocking findings were applied in the next commit: PASS now also requires that no finding is blocking, the Korean fallback no longer says "one register" while naming two, and the explanation-page result is recorded above.
+A fresh Opus 5.5 reviewer, started without the author's conversation and given the acceptance, the commit, and the commands with their output, returned PASS with no blocking finding at cee574d. Its three non-blocking findings were applied in the next commit. A second fresh reviewer returned FAIL on that commit with two blocking findings: the project memory's current-policy section still linked to a deleted file, and FAIL and BLOCKED could both apply. The second was the same class as a first-round finding of which only one instance had been fixed. The repair orders the three decisions so that exactly one applies and rewrites the current-policy section.
 
 ## Limits
 
@@ -76,4 +76,3 @@ A fresh Opus 5.5 reviewer, started without the author's conversation and given t
 - The review fixture is about 50 lines. Real reviews in the transcripts ran a median of 14 minutes; the baseline says nothing about depth on large changes.
 - One or two runs per arm. Sonnet 5.5 with v1.0.0 missed the vacuous test that its no-skill run found; with one run each this is not a measured difference.
 - Transcript counts cover one machine and one user. Claude Code removes old transcripts, so earlier use may be undercounted.
-- The v1.0.0 report runs used the draft text before two wording fixes from review; the released text was not rerun for reports.

@@ -27,6 +27,16 @@ class BlackfinTest(unittest.TestCase):
             # Fable 5.2 treats "never" as absolute; state the scope and the reason instead.
             self.assertNotRegex(body, r"(?i)\bnever\b", name)
 
+    def test_markdown_links_resolve(self):
+        # A removed file must not leave a link behind in anything that remains, project memory included.
+        link = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
+        pages = [ROOT / "README.md", ROOT / "CHANGELOG.md", ROOT / ".agent/context.md"]
+        pages += sorted(ROOT.glob("references/*.md")) + sorted(ROOT.glob("skills/**/*.md"))
+        for page in pages:
+            for target in link.findall(page.read_text()):
+                if not re.match(r"https?:|mailto:", target):
+                    self.assertTrue((page.parent / target).exists(), f"{page.relative_to(ROOT)}: {target}")
+
     def test_report_check_blocks_text_dumps_and_passes_template(self):
         spec = importlib.util.spec_from_file_location("report_check", ROOT / "skills/blackfin-report/scripts/report_check.py")
         report_check = importlib.util.module_from_spec(spec)
