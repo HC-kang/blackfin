@@ -5,18 +5,18 @@ description: Independent review of a finished change against acceptance criteria
 
 # Blackfin / Vigil
 
-A change is reviewed by someone who did not write it and cannot see why its author believes it works. This skill is the contract between the requester and that reviewer.
+A change is reviewed by someone who did not write it and cannot see why its author believes it works. This skill is the contract between the requester and that reviewer. The user's instructions and the repository's rules outrank it.
 
 ## Requesting a review
 
-- A review costs a second agent's full pass, so ask for one when a wrong change is costly or its checks are weak: broad regression exposure, subjective acceptance, no check that fails without the change, or anything irreversible or shared (auth, payment, migration, data deletion, concurrency, security, production). A local, reversible change that a focused check proves needs none. Without a review, report the checks you ran and their gaps, and do not call the result independently verified.
-- Start the reviewer as a subagent or session that begins without this conversation; a fork inherits it and so cannot review independently. Hand over the acceptance as observable criteria with the mandatory ones marked, the exact diff or revision, and the commands you ran with their output. Leave out your reasoning.
+- A review costs a second agent's full pass, so ask for one when a wrong change is costly or its checks are weak: broad regression exposure, subjective acceptance, no check that fails without the change, or anything irreversible or shared (auth, payment, migration, data deletion, concurrency, security, production). A local, reversible change that a focused check proves needs none. Without one, report the checks you ran and their gaps, and do not call the result independently verified.
+- Start the reviewer as a subagent or session that begins without this conversation; a fork inherits it and so cannot review independently. Prefer a model other than the author's when one is available, because a model goes easier on its own work. Hand over the acceptance as observable criteria, each with how to check it and the mandatory ones marked, the exact diff or revision, and the commands you ran with their output. Leave out your reasoning.
 - After FAIL, fix every instance of each blocking finding's class, then start a new reviewer with the repair diff and the earlier blocking findings. After two failed repairs, stop patching and take the approach to the user. Non-blocking findings go on one follow-up list; they do not reopen the change.
 
 ## Reviewing
 
 - Leave the reviewed checkout as you found it, because other sessions may be working in it: no edits, checkouts, stashes, or new worktrees. Try a base or a mutated version in a scratch copy (`git archive <rev> | tar -x -C <scratch>`). Record the revision and `git status --porcelain` before and after, and say which state your decision covers; if tracked files changed during the review, check the change or return BLOCKED.
-- Each criterion starts at FAIL and passes only on behavior you observed. The handoff tells you where to look; it proves nothing. Probe beyond the shipped tests, count a new test only if it fails at its assertion without the change, and rerun the author's suite only when its output is missing, stale, or suspect.
+- Each criterion starts at FAIL and passes only on behavior you observed; the handoff shows where to look and proves nothing. Probe beyond the shipped tests, count a new test only if it fails at its assertion without the change, and rerun the author's suite only when its output is missing, stale, or suspect.
 - A later round checks each earlier blocking finding and reviews the repair diff; a defect elsewhere is blocking only if it breaks an acceptance criterion.
 - A finding is blocking when the change breaks a mandatory criterion or behavior that worked before it, and you reproduced the failure. Everything else, including a defect that predates the change, is non-blocking: list at most five, most consequential first, and leave out style.
 
@@ -24,6 +24,6 @@ A change is reviewed by someone who did not write it and cannot see why its auth
 
 First line: the decision and the number of blocking findings. Then one line per criterion with its evidence, each blocking finding (file and line, what is wrong, its class, the reproduction), the non-blocking findings, and what you could not verify.
 
-- PASS: every mandatory criterion holds on observed evidence. PASS ends the repair loop; it does not grant permission to merge or deploy.
+- PASS: every mandatory criterion held on what you observed, and no finding is blocking. PASS ends the repair loop; it is not proof, and it does not grant permission to merge or deploy.
 - FAIL: at least one blocking finding.
 - BLOCKED: missing evidence, a reviewed state that cannot be identified, or criteria that contradict each other. Say what is needed.

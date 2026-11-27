@@ -22,6 +22,6 @@ A page that explains or plans instead of reporting a result keeps the rules belo
 ## Build, check, deliver
 
 - Start from [the template](assets/report-template.html) and replace its content. It carries the tokens, dark mode, print styles, and every component named above. Keep the page one file with no network requests. Numbers come from observed output; mark a value you did not verify.
-- Page text follows the user's writing rules or an installed writing skill. Without them, write complete sentences with one idea each and keep one register: in Korean, 한다체 body text, 합니다체 for sentences in controls and hints, and noun-phrase labels.
+- Page text follows the user's writing rules or an installed writing skill. Without them, write complete sentences with one idea each; in Korean, use 한다체 for body text, 합니다체 for sentences in controls and hints, and noun phrases for labels.
 - Run `python3 <skill-directory>/scripts/report_check.py <report.html>` and fix every FAIL. Then open the page in a browser, take a screenshot (under Orca: `orca tab create --url file://<absolute-path>`, then `orca screenshot`), and go through the render checklist at the end of the grammar item by item.
 - Save the page under `.blackfin/reports/<yyyy-mm-dd>-<slug>.html` unless the user names a place; in a Git repository, add that directory once to the file `git rev-parse --git-path info/exclude` prints. Open the page for the user and give its path. Publish a link only when the user asks.

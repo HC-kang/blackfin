@@ -40,7 +40,7 @@ Reports, same input per arm:
 | No skill, Opus 5.5 | Headings and bordered tables, no dark mode, no interaction, status by color alone | not run |
 | No skill, Fable 5.2 | Dark mode and status cards; no interaction, no comparison, no branch or undo line; checker FAIL (no chart or table) | Summary box, definitions, an SVG sequence diagram |
 | v0.8.0 skill, Fable 5.2 | Verdict, unit bar, decision picker with reply line, comparison bars, sortable table; checker PASS | Forced into the result order: a status chip, a seven-segment unit bar, "undo: delete this HTML file"; 669 seconds |
-| v1.0.0 skill | Same components on Fable 5.2 and Opus 5.5; checker PASS | See limits |
+| v1.0.0 skill | Same components on Fable 5.2 and Opus 5.5; checker PASS | Answer-first headline, a seven-step sequence diagram, value and failure tables; no status chip, decision section, or undo line; checker PASS |
 
 ## Vendor guidance
 
@@ -53,6 +53,9 @@ Reports, same input per arm:
 | Change one thing at a time and measure | Same guide (checked): "one at a time, and measure its effect and its token cost on your own tasks". | Official guidance |
 | Keep independent review and checks that fail without the change | Fable 5.2 system card and the same guide, as read by the research agent: reward-hacking attempts "succeeded more often than these other models"; (checked) "A closing PR summary from Claude Fable 5.2 often left out small changes, so review the reported diff and the summary." | Vendor evaluation |
 | Fewer skills | Claude Code skills docs, as read by the research agent: the listing "drops descriptions starting with the skills you invoke least". | Official docs |
+| Prefer a reviewer model other than the author's | BOBA, arXiv 2611.02207 (checked, full text): GPT reviewers accept "68–82% of its own wrong implementations against 37–52% of the other authors’"; reading code alone, agents judge correctness right "53% of the time". One small study found no gain from a second provider (arXiv 2610.28667, as read by the research agent). | Controlled benchmark |
+| State that user and repository rules outrank the skill | Stale Instruction Files, arXiv 2610.30571 (checked abstract): one precedence sentence "raised the share of choices that follow the code from 4.2% to 91.4%". | Controlled benchmark |
+| A PASS is not proof | Reviewer effort study, arXiv 2611.33639 (checked abstract): at high effort Opus 5.5 still accepted 45% of plausible-but-wrong patches. Anthropic, How the Claude Code team thinks about verification (2026-11-16), as read by the research agent: "If a check is still failing after three rounds, Claude stops and brings in a human." | Controlled benchmark, official practice |
 | Built-in review overlaps for conversational review | Claude Code best practices and changelog 2.1.328, as read by the research agent: `/code-review` "reviews the diff in a fresh subagent that never saw your conversation". Vigil stays for acceptance-based verdicts, review rounds, and other CLIs. | Official docs |
 
 ## What was removed and what was kept
@@ -61,10 +64,16 @@ Removed because unused: the orchestrator, Forge, Atlas, and the structured-run p
 
 Kept, as the things a model cannot infer: when a review is worth a second pass, what the reviewer receives, the read-only boundary with its scratch-copy command, state identity, the definition of blocking, the later-round scope, the result form and the meaning of each decision, the repair limit, the report's page order and components, the template, the checker, and the render check.
 
+## Review of this release
+
+A fresh Opus 5.5 reviewer, started without the author's conversation and given the acceptance, the commit, and the commands with their output, returned PASS with no blocking finding at cee574d. Its three non-blocking findings were applied in the next commit: PASS now also requires that no finding is blocking, the Korean fallback no longer says "one register" while naming two, and the explanation-page result is recorded above.
+
 ## Limits
+
+- The cuts to review instructions rest on one or two runs per arm. A November audit of skill benchmarks (arXiv 2611.33943, as read by the research agent) warns that such counts cannot show harm or its absence. The follow-up is to compare real review transcripts before and after this release.
 
 - Codex could not be run: the account was at its usage limit until 2026-11-29. Grok was not signed in. The v1.0.0 skills are unverified outside Claude Code.
 - The review fixture is about 50 lines. Real reviews in the transcripts ran a median of 14 minutes; the baseline says nothing about depth on large changes.
 - One or two runs per arm. Sonnet 5.5 with v1.0.0 missed the vacuous test that its no-skill run found; with one run each this is not a measured difference.
 - Transcript counts cover one machine and one user. Claude Code removes old transcripts, so earlier use may be undercounted.
-- The explanation-page result for the v1.0.0 report skill is recorded in the release notes of the project memory, not here, because the run finished after this table was written.
+- The v1.0.0 report runs used the draft text before two wording fixes from review; the released text was not rerun for reports.

@@ -20,7 +20,8 @@ class BlackfinTest(unittest.TestCase):
             self.assertEqual({"name", "description"}, set(fields), name)
             self.assertEqual(name, fields["name"])
             self.assertLessEqual(len(fields["description"]), 400, name)
-            self.assertLessEqual(len(body.split()), 520, name)
+            # A guard against growth, not a target: the review skill serves two readers in one file.
+            self.assertLessEqual(len(body.split()), 580, name)
             for target in link.findall(body):
                 self.assertTrue((skill_dir / target).is_file(), f"{name}: {target}")
             # Fable 5.2 treats "never" as absolute; state the scope and the reason instead.
