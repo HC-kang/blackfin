@@ -4,7 +4,7 @@ Read this when choosing how to show a piece of data, when adding interaction, or
 
 ## Data shape to encoding
 
-Position on a common scale beats length, and both beat angle, area, and color (Cleveland & McGill; Heer & Bostock 2010). Draw to scale and label values directly.
+Position on a common scale beats length, and both beat angle, area, and color. Draw to scale and label values directly.
 
 | Shape of the data | Encoding | HTML, CSS, or SVG |
 | --- | --- | --- |
@@ -22,18 +22,18 @@ Position on a common scale beats length, and both beat angle, area, and color (C
 
 ## Interaction
 
-Most readers scroll and do not click, so the static page must already carry the verdict, the decisions, and the gaps (Tse, NYT 2016; Aisch 2017). Interaction serves a reader who wants more:
+The static page already carries the verdict, the decisions, and the gaps. Interaction serves a reader who wants more:
 
 - Filter and sort a list longer than about eight rows.
 - Toggle a comparison, such as before and after.
 - Reveal evidence such as command output, at most two disclosure levels deep.
 - Decide: an option picker that composes a reply line to copy back to the agent.
 
-Never hide a verdict, a blocker, a decision, or an unverified claim behind a tooltip, hover, closed disclosure, or non-default tab. Every control works with a keyboard.
+Keep a verdict, a blocker, a decision, and an unverified claim out of tooltips, hover states, closed disclosures, and non-default tabs, because a reader who does not click must still see them. Every control works with a keyboard.
 
 ## Leave out
 
-These are model default styles, so name them rather than asking for a page that does not look generic (Opus 5.5 guide; OpenAI frontend guidance; Anthropic design guidance):
+These default looks make a report slower to read:
 
 - Paragraphs poured into HTML, paragraph-only cards, nested cards, identical rounded cards with one soft shadow.
 - Purple or indigo-to-blue gradients, gradient text, glow blobs, glass blur; cream backgrounds with serif display type and terracotta accents.
@@ -45,7 +45,7 @@ These are model default styles, so name them rather than asking for a page that 
 ## Accessibility and robustness
 
 - Semantic elements: `table` with `th`, `ol`, `dl`, `details`, `button`.
-- Contrast of at least 4.5:1 for text and 3:1 for graphics in both color schemes (WCAG 2.2: 1.4.3, 1.4.11). Status never relies on color alone (1.4.1).
+- Contrast of at least 4.5:1 for text and 3:1 for graphics in both color schemes (WCAG 2.2: 1.4.3, 1.4.11). Status carries an icon and a word as well as color (1.4.1).
 - `prefers-color-scheme`, `prefers-reduced-motion`, visible focus, `@media print` that opens disclosures and hides controls.
 - Running text stays near 65 to 75 characters wide.
 - Status hues come from the Okabe-Ito set, which stays distinct under common color-vision deficiencies.
@@ -53,9 +53,9 @@ These are model default styles, so name them rather than asking for a page that 
 
 ## Render check
 
-Models detect visualization problems less reliably than they fix them, so the script detects and the rendered page confirms (arXiv 2602.20084; VisJudge-Bench). Look at the screenshot and confirm each item:
+The script detects what markup can show; the rendered page confirms the rest. Look at the screenshot and confirm each item:
 
-1. The first screen shows the verdict, the item count or unit bar, and the open decisions.
+1. The first screen shows the verdict or the answer, the open decisions, and the item count or unit bar when the page has items.
 2. Every number on the page matches its observed source, and each chart is drawn to scale.
 3. Nothing in "Leave out" appears, and no important item is hidden.
 4. At a 390-pixel width nothing overflows sideways except tables inside their scroll container.

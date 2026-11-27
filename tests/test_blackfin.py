@@ -1,228 +1,30 @@
-import copy
 import importlib.util
-import json
 import re
 from pathlib import Path
-import subprocess
-import sys
-import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT = ROOT / "scripts" / "blackfin_checkpoint.py"
-
-
-def run(*args, cwd, check=True):
-    return subprocess.run(
-        args, cwd=cwd, check=check, text=True, capture_output=True
-    )
 
 
 class BlackfinTest(unittest.TestCase):
-    def test_checkpoint_tracks_worktree_without_touching_index(self):
-        with tempfile.TemporaryDirectory() as directory:
-            repo = Path(directory)
-            run("git", "init", "-q", cwd=repo)
-            run("git", "config", "user.email", "blackfin@example.invalid", cwd=repo)
-            run("git", "config", "user.name", "Blackfin Test", cwd=repo)
-            (repo / "tracked.txt").write_text("base\n")
-            run("git", "add", ".", cwd=repo)
-            run("git", "commit", "-qm", "base", cwd=repo)
-
-            clean = self.checkpoint(repo)
-            self.assertEqual([], clean["changedFiles"])
-            (repo / "tracked.txt").write_text("changed\n")
-            (repo / "untracked.txt").write_text("new\n")
-            (repo / ".blackfin").mkdir()
-            (repo / ".blackfin" / "handoff.json").write_text("first")
-
-            dirty = self.checkpoint(repo)
-            self.assertEqual(["tracked.txt", "untracked.txt"], dirty["changedFiles"])
-            self.assertNotEqual(clean["checkpoint"], dirty["checkpoint"])
-            self.assertEqual(" M tracked.txt\n?? .blackfin/\n?? untracked.txt\n", run("git", "status", "--short", cwd=repo).stdout)
-            self.assertEqual(0, run(sys.executable, CHECKPOINT, "--repo", repo, "--verify", dirty["checkpoint"], cwd=repo).returncode)
-
-            (repo / ".blackfin" / "handoff.json").write_text("second")
-            self.assertEqual(dirty["checkpoint"], self.checkpoint(repo)["checkpoint"])
-            (repo / "untracked.txt").write_text("different\n")
-            failed = run(sys.executable, CHECKPOINT, "--repo", repo, "--verify", dirty["checkpoint"], cwd=repo, check=False)
-            self.assertEqual(1, failed.returncode)
-
-            # A normal ignored artifact directory must not prevent checkpoint creation.
-            (repo / ".gitignore").write_text(".blackfin/\nignored.tmp\n")
-            (repo / "ignored.tmp").write_text("not source")
-            (repo / "[literal].txt").write_text("literal pathspec")
-            (repo / "tracked.txt").unlink()
-            ignored = self.checkpoint(repo)
-            self.assertEqual([".gitignore", "[literal].txt", "tracked.txt", "untracked.txt"], ignored["changedFiles"])
-            (repo / ".blackfin" / "handoff.json").write_text("ignored evidence")
-            (repo / "ignored.tmp").write_text("new cache")
-            self.assertEqual(ignored, self.checkpoint(repo))
-            self.assertEqual("", run("git", "diff", "--cached", cwd=repo).stdout)
-
-    def checkpoint(self, repo):
-        output = run(sys.executable, CHECKPOINT, "--repo", repo, "--json", cwd=repo).stdout
-        return json.loads(output)
-
-    def test_checkpoint_rejects_dirty_submodule(self):
-        with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
-            source, repo = base / "source", base / "repo"
-            source.mkdir()
-            repo.mkdir()
-            for path in (source, repo):
-                run("git", "init", "-q", cwd=path)
-                run("git", "config", "user.email", "blackfin@example.invalid", cwd=path)
-                run("git", "config", "user.name", "Blackfin Test", cwd=path)
-            (source / "file.txt").write_text("base\n")
-            run("git", "add", ".", cwd=source)
-            run("git", "commit", "-qm", "base", cwd=source)
-            (repo / "tracked.txt").write_text("base\n")
-            run("git", "add", ".", cwd=repo)
-            run("git", "commit", "-qm", "base", cwd=repo)
-            run("git", "-c", "protocol.file.allow=always", "submodule", "add", "-q", source, "sub", cwd=repo)
-            run("git", "commit", "-qam", "add submodule", cwd=repo)
-            (repo / "sub" / "file.txt").write_text("dirty\n")
-
-            result = run(sys.executable, CHECKPOINT, "--repo", repo, cwd=repo, check=False)
-            self.assertEqual(2, result.returncode)
-            self.assertIn("dirty submodule is unsupported", result.stderr)
-
-    def test_schemas_enforce_hard_gates_and_packaged_copies_match(self):
-        for name in ("acceptance-contract", "generator-handoff", "evaluation"):
-            path = ROOT / "schemas" / f"{name}.schema.json"
-            json.loads(path.read_text())
-
-        contract = {
-            "schemaVersion": "0.2.0",
-            "objective": "Keep one result",
-            "taskClass": "NORMAL",
-            "requiredBehaviors": [{"id": "AC-1", "description": "One result", "mandatory": True}],
-            "constraints": [],
-            "assumptions": [],
-            "unknowns": [],
-            "verification": [{"criterion": "AC-1", "method": "test", "requirement": "Observe one result"}],
-            "humanApprovalRequired": False,
-        }
-        self.assertSchema("acceptance-contract", contract)
-        minimal = copy.deepcopy(contract)
-        for field in ("constraints", "assumptions", "unknowns"):
-            minimal.pop(field)
-        self.assertSchema("acceptance-contract", minimal)
-        high_risk = dict(minimal, taskClass="HIGH_RISK")
-        self.assertSchema("acceptance-contract", high_risk, valid=False)
-        high_risk["humanApprovalRequired"] = True
-        self.assertSchema("acceptance-contract", high_risk)
-        self.assertSchema("acceptance-contract", dict(minimal, taskClass="TRIVIAL"), valid=False)
-        self.assertSchema("acceptance-contract", dict(minimal, schemaVersion="0.1.0"), valid=False)
-
-        revision = {
-            "head": "b" * 40,
-            "worktreeState": "DIRTY",
-            "checkpoint": "blackfin-checkpoint-v1:sha256:" + "c" * 64,
-        }
-        handoff = {
-            "schemaVersion": "0.2.0",
-            "role": "FORGE",
-            "status": "READY_FOR_EVALUATION",
-            "acceptanceContract": {"location": "contract.json", "sha256": "a" * 64},
-            "revision": revision,
-            "changedFiles": ["src/example.py"],
-            "checks": [{"command": "test", "result": "PASS", "mandatory": True}],
-            "criteriaClaimed": ["AC-1"],
-            "knownRisks": [],
-            "uncertainties": [],
-            "blockers": [],
-        }
-        self.assertSchema("generator-handoff", handoff)
-        optional = copy.deepcopy(handoff)
-        for field in ("criteriaClaimed", "knownRisks", "uncertainties"):
-            optional.pop(field)
-        optional["checks"].extend([
-            {"command": "optional probe", "result": "FAIL", "mandatory": False, "evidence": "Unrelated optional diagnostic failed"},
-            {"command": "optional environment", "result": "NOT_RUN", "mandatory": False, "evidence": "Optional environment unavailable"},
-        ])
-        self.assertSchema("generator-handoff", optional)
-        bad_optional = copy.deepcopy(optional)
-        del bad_optional["checks"][1]["evidence"]
-        self.assertSchema("generator-handoff", bad_optional, valid=False)
-        only_optional = copy.deepcopy(optional)
-        only_optional["checks"] = only_optional["checks"][1:]
-        self.assertSchema("generator-handoff", only_optional, valid=False)
-        for result in ("FAIL", "NOT_RUN"):
-            bad_gate = copy.deepcopy(optional)
-            bad_gate["checks"][0]["result"] = result
-            self.assertSchema("generator-handoff", bad_gate, valid=False)
-        blocked_ready = dict(optional, blockers=["Missing required environment"])
-        self.assertSchema("generator-handoff", blocked_ready, valid=False)
-        missing_flag = copy.deepcopy(handoff)
-        del missing_flag["checks"][0]["mandatory"]
-        self.assertSchema("generator-handoff", missing_flag, valid=False)
-        bad = copy.deepcopy(handoff)
-        bad["checks"][0]["result"] = "FAIL"
-        self.assertSchema("generator-handoff", bad, valid=False)
-        bad = copy.deepcopy(handoff)
-        bad["revision"] = {"head": "b" * 40, "worktreeState": "CLEAN", "checkpoint": revision["checkpoint"]}
-        self.assertSchema("generator-handoff", bad, valid=False)
-
-        evaluation = {
-            "schemaVersion": "0.2.0",
-            "role": "VIGIL",
-            "decision": "FAIL",
-            "acceptanceContract": handoff["acceptanceContract"],
-            "revision": revision,
-            "criteria": [{"id": "AC-1", "mandatory": True, "status": "FAIL", "evidence": ["Observed two"], "reproduction": ["Run race"]}],
-            "checks": [{"command": "test", "result": "FAIL"}],
-            "blockers": [],
-            "summary": "Duplicate observed",
-        }
-        self.assertSchema("evaluation", evaluation)
-        clean = copy.deepcopy(evaluation)
-        clean["decision"] = "PASS"
-        clean["revision"] = {"head": "b" * 40, "worktreeState": "CLEAN"}
-        clean["criteria"][0]["status"] = "PASS"
-        clean["criteria"][0].pop("reproduction")
-        clean["checks"][0]["result"] = "PASS"
-        self.assertSchema("evaluation", clean)
-        self.assertSchema("evaluation", dict(clean, blockers=["Reviewed state drifted"]), valid=False)
-        del evaluation["criteria"][0]["reproduction"]
-        self.assertSchema("evaluation", evaluation, valid=False)
-
-        bad = copy.deepcopy(evaluation)
-        bad["decision"] = "BLOCKED"
-        bad["criteria"][0]["status"] = "BLOCKED"
-        self.assertSchema("evaluation", bad, valid=False)
-
-        bad = copy.deepcopy(handoff)
-        bad["revision"]["checkpoint"] = "sha256:" + "c" * 64
-        self.assertSchema("generator-handoff", bad, valid=False)
-
-        copies = {
-            "acceptance-contract": ROOT / "skills/blackfin-atlas/references/acceptance-contract.schema.json",
-            "generator-handoff": ROOT / "skills/blackfin-forge/references/generator-handoff.schema.json",
-            "evaluation": ROOT / "skills/blackfin-vigil/references/evaluation.schema.json",
-        }
-        for name, copy_path in copies.items():
-            self.assertEqual((ROOT / "schemas" / f"{name}.schema.json").read_bytes(), copy_path.read_bytes())
-        for role in ("blackfin-forge", "blackfin-vigil"):
-            self.assertEqual(CHECKPOINT.read_bytes(), (ROOT / "skills" / role / "scripts" / CHECKPOINT.name).read_bytes())
-            self.assertEqual((ROOT / "references/checkpoint.md").read_bytes(), (ROOT / "skills" / role / "references/checkpoint.md").read_bytes())
-
     def test_skill_entrypoints_stay_small_and_portable(self):
         link = re.compile(r"\]\(([^)#]+)\)")
-        for skill_dir in sorted((ROOT / "skills").iterdir()):
+        skills = sorted(path.name for path in (ROOT / "skills").iterdir())
+        self.assertEqual(["blackfin-report", "blackfin-vigil"], skills)
+        for name in skills:
+            skill_dir = ROOT / "skills" / name
             text = (skill_dir / "SKILL.md").read_text()
             head, body = text.split("\n---\n", 1)
             fields = dict(line.split(": ", 1) for line in head.splitlines()[1:])
-            self.assertEqual({"name", "description"}, set(fields), skill_dir.name)
-            self.assertEqual(skill_dir.name, fields["name"])
-            self.assertLessEqual(len(fields["description"]), 300, skill_dir.name)
-            self.assertLessEqual(len(body.splitlines()), 60, skill_dir.name)
+            # Codex, Claude Code, and Grok all accept these two fields; other fields differ per CLI.
+            self.assertEqual({"name", "description"}, set(fields), name)
+            self.assertEqual(name, fields["name"])
+            self.assertLessEqual(len(fields["description"]), 400, name)
+            self.assertLessEqual(len(body.split()), 520, name)
             for target in link.findall(body):
-                self.assertTrue((skill_dir / target).is_file(), f"{skill_dir.name}: {target}")
-        orchestrator = (ROOT / "skills/blackfin-orchestrator/SKILL.md").read_text()
-        for phrase in ("worktree note", "before completion", "trivial tasks included", "Verify the write"):
-            self.assertIn(phrase, orchestrator)
+                self.assertTrue((skill_dir / target).is_file(), f"{name}: {target}")
+            # Fable 5.2 treats "never" as absolute; state the scope and the reason instead.
+            self.assertNotRegex(body, r"(?i)\bnever\b", name)
 
     def test_report_check_blocks_text_dumps_and_passes_template(self):
         spec = importlib.util.spec_from_file_location("report_check", ROOT / "skills/blackfin-report/scripts/report_check.py")
@@ -287,33 +89,13 @@ class BlackfinTest(unittest.TestCase):
         self.assertEqual(1, words("<div>" + "one<br hidden>" * 101 + "</div>"))
         self.assertEqual(1, words("<div>one<span hidden><br></span>two</div>"))
         self.assertEqual(1, words("<div>one<div hidden>x</div>two</div>"))
+        # Sentence length belongs to the user's writing rules, so the checker stays silent about it.
         long_sentence = "<p>" + "word " * 30 + "end. Short one.</p>"
-        self.assertTrue(any("ASD-STE100" in w for w in report_check.check(page(long_sentence + table))[1]))
-        self.assertFalse(any("ASD-STE100" in w for w in report_check.check(page("<p>" + "word " * 20 + "end. " * 3 + "</p>" + table))[1]))
+        self.assertFalse(any("sentence" in w for w in report_check.check(page(long_sentence + table))[1]))
         warns = report_check.check(page(table + '<svg></svg><svg aria-label="x"><title>x</title></svg>'))[1]
         self.assertTrue(any("without aria-label" in w for w in warns), warns)
         warns = report_check.check(page(table + '<style>@media only print { a { color: #000 } }</style>'))[1]
         self.assertFalse(any("print" in w for w in warns), warns)
-
-    def assertSchema(self, name, data, valid=True):
-        with tempfile.NamedTemporaryFile("w", suffix=".json") as artifact:
-            json.dump(data, artifact)
-            artifact.flush()
-            result = run(
-                "npx",
-                "--yes",
-                "ajv-cli@5",
-                "validate",
-                "--spec=draft2020",
-                "--strict=true",
-                "-s",
-                ROOT / "schemas" / f"{name}.schema.json",
-                "-d",
-                artifact.name,
-                cwd=ROOT,
-                check=False,
-            )
-        self.assertEqual(valid, result.returncode == 0, result.stdout + result.stderr)
 
 
 if __name__ == "__main__":

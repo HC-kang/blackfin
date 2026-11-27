@@ -13,7 +13,7 @@ import re
 import sys
 from html.parser import HTMLParser
 
-# Text in these is never shown as page text.
+# Text in these is not shown as page text.
 HIDDEN = {"script", "style", "template", "noscript", "title"}
 # Text in these is structure, not prose; it does not count toward the prose share.
 STRUCTURED = {"table", "ul", "ol", "dl", "pre", "code", "svg", "button", "label",
@@ -48,9 +48,6 @@ JS_IMPORT = re.compile(
     r"|\bimport\s*\(\s*['\"](?!data:)([^'\"]+)['\"]\s*\)")
 PRINT_MEDIA = re.compile(r"@media[^{]*\bprint\b", re.I)
 HIDDEN_STYLE = re.compile(r"display\s*:\s*none|visibility\s*:\s*hidden", re.I)
-# ASD-STE100 caps descriptive sentences at 25 words.
-SENTENCE_END = re.compile(r"(?<=[.!?。])\s+")
-MAX_SENTENCE_WORDS = 25
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 
 # ponytail: fixed thresholds; tune here if real reports show false positives.
@@ -84,7 +81,6 @@ class Scan(HTMLParser):
         self.css = []
         self.scripts = []
         self.missing_alt = self.emoji_headings = self.unlabeled_svg = 0
-        self.long_sentences = []
 
     def inside(self, tags):
         return any(t in tags for t, _ in self.stack)
@@ -92,7 +88,6 @@ class Scan(HTMLParser):
     def close_block(self, shown=True):
         text = " ".join("".join(self.blocks.pop()).split())
         words = len(text.split())
-        self.long_sentences += [s for s in SENTENCE_END.split(text) if len(s.split()) > MAX_SENTENCE_WORDS]
         if words:
             self.block_words.append(words)
         if self.blocks and shown:  # text after a shown nested block starts a new word
@@ -259,13 +254,11 @@ def check(html):
         warns.append(f"{s.unlabeled_svg} <svg> without aria-label, role=img, or <title>")
     if re.search(r"(animation|transition)\s*:", css) and "prefers-reduced-motion" not in css:
         warns.append("motion without a prefers-reduced-motion override")
-    if s.long_sentences:
-        warns.append(f"{len(s.long_sentences)} sentences exceed {MAX_SENTENCE_WORDS} words (ASD-STE100); split them, first: {s.long_sentences[0][:80]}")
     if s.missing_alt:
         warns.append(f"{s.missing_alt} <img> without alt text")
     metrics = {
         "visibleChars": s.visible, "proseShare": round(share, 2), "longestBlockWords": longest,
-        "leadProse": s.lead, "longSentences": len(s.long_sentences), "graphics": s.graphics, "bars": s.bars, "tables": s.tables, "controls": s.controls,
+        "leadProse": s.lead, "graphics": s.graphics, "bars": s.bars, "tables": s.tables, "controls": s.controls,
     }
     return fails, warns, metrics
 

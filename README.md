@@ -1,67 +1,42 @@
 # Blackfin
 
-Blackfin is a small, provider-independent engineering protocol for coding agents. Orca owns execution; Blackfin keeps three things outside the implementer's hands: acceptance, evidence, and review. Everything else is the model's judgment.
+Blackfin is two skills for coding agents. They keep the judgment of a change outside its author's hands and make a large result fast to read.
 
-Route by two questions: what breaks if the change is wrong, and how strong is the available verification?
-
-| Situation | Route |
+| Skill | What it does |
 | --- | --- |
-| Local and reversible, and a focused check proves it (exact wording and static edits included) | Direct: implement, show observed evidence, done |
-| Review requested or required, broad regression exposure, subjective acceptance, weak verification | Direct, then a fresh Vigil |
-| Root cause or scope unclear | Structured: Atlas -> Forge -> frozen gates -> fresh Vigil |
-| Irreversible or shared: auth, payment, migration, data deletion, shared-state concurrency, security, production infrastructure | Structured plus one human approval of the evaluated result |
+| `blackfin-vigil` | Independent review of a finished change against acceptance criteria. It tells the requester when a review is worth its cost, what to hand over, and how to handle the result. It tells the reviewer how to stay read-only, what counts as blocking, and how to return PASS, FAIL, or BLOCKED. |
+| `blackfin-report` | A self-contained HTML page for a result that is too large to scan in chat: verdict first, open decisions as a picker that composes a reply, numbers beside their comparisons, a filterable table, and evidence on demand. It ships a template, a visual grammar, and a stdlib checker. |
 
-Atlas owns WHAT and WHY, Forge writes only its assigned scope, Report turns a finished result into a self-contained HTML page, and Vigil reviews in a fresh read-only context. Roles are responsibilities, not mandatory sessions. Model strength lowers no row. The user's instructions outrank Blackfin, and a Blackfin-caused pause names the skill and line. Each run names its finish line, keeps going while no step needs the user, and stops only for a blocker, a required approval, or a destructive or out-of-scope action.
+Both skills state only what a current model does not do by default. The user's instructions and repository rules outrank them.
 
 ## Install
 
-Node.js/npm is required for the installer. Structured runs additionally use the documented JSON Schema validator, Git, and Python 3 checkpoints; routine work does not require these artifact tools.
-
-Install the stable release globally:
+Node.js/npm is required for the installer. The report checker needs Python 3.
 
 ```bash
-npx --yes skills@latest add https://github.com/HC-kang/blackfin/tree/v0.8.0 \
-  --skill blackfin-atlas --skill blackfin-forge \
-  --skill blackfin-vigil --skill blackfin-orchestrator \
-  --skill blackfin-report \
+npx --yes skills@latest add https://github.com/HC-kang/blackfin/tree/v1.0.0 \
+  --skill blackfin-vigil --skill blackfin-report \
   --agent codex claude-code --global --yes
 npx --yes skills@latest list --global
 ```
 
-The example targets Codex and Claude Code; replace `--agent` with your intended clients that support global installation. Project-only clients such as PromptScript cannot use `--global`.
+The example targets Codex and Claude Code; replace `--agent` with the clients you use. Rerun the command to update. Use the repository URL without `/tree/v1.0.0` only to follow development on `main`.
 
-Rerun the command to update to this release. Use the repository URL without `/tree/v0.8.0` only to follow development on `main`. Each role ships its required schemas, checkpoint, and report resources; install all five for coordinated runs. Grok Build also reads `~/.agents/skills` and `~/.claude/skills`, so it needs no separate target; cloud sessions do not receive globally installed skills.
+Upgrading from 0.x: 1.0 removes `blackfin-orchestrator`, `blackfin-atlas`, and `blackfin-forge`. Remove their installed copies with `npx --yes skills@latest remove blackfin-orchestrator blackfin-atlas blackfin-forge --global`, or keep installing a 0.x tag if you still run structured JSON artifacts.
 
 ## Use
 
 ```text
-Use Blackfin to fix this input-boundary bug.
-Use Blackfin / Vigil to evaluate <revision> against <contract-path>.
-Use Blackfin / Report to show this run as an HTML report.
+Get a blackfin-vigil review of this change before the merge request.
+Use blackfin-report to show this result as an HTML page.
 ```
 
-Direct work uses the human request as acceptance and ends with the change, the observed commands and output, and remaining gaps; no JSON, checkpoint tool, or workers. Forge audits each claim against a tool result before reporting and does not stop at a first implementation. The final report leads with what needs the user. Add a fresh Vigil for the signals above; without one, self-checks are never an independent PASS.
+A requester starts the reviewer as a subagent or session that begins without the requester's conversation and gives it the acceptance criteria, the diff or revision, and the commands that were run with their output. The reviewer starts each criterion at FAIL, probes beyond the shipped tests, and reports the decision with the number of blocking findings on the first line. A later round reviews the repair diff and the earlier blocking findings.
 
-Structured runs pass three validated JSON artifacts: Acceptance Contract, Forge handoff, and Vigil evaluation. Mandatory gates are frozen before Forge; evidence is bound to the contract and the exact source revision; each return to Forge after a failed gate or Vigil FAIL consumes one of two default repair cycles; a structured run cannot be downgraded around a blocker. High-risk approval binds to the evaluated revision after everything else is prepared.
+## What 1.0 removed, and why
 
-Vigil starts each criterion at FAIL, probes behavior beyond the shipped tests, and reports every finding with file, line, cause, and reproduction, blocking findings first. Child agents may investigate or implement in parallel on scopes that do not overlap; each result is accepted only after its evidence is checked, and review results never become coordinator edits. State is checked before and after review.
+Six weeks of local transcripts (2026-10-14 to 2026-11-27) showed which parts were in use: reviewers loaded `blackfin-vigil` in 34 subagent runs, 11 sessions loaded `blackfin-report`, one session loaded the orchestrator, and none loaded Forge or Atlas. No structured JSON artifact was written after 2026-09-12. Baseline runs on Claude Fable 5.2 and Opus 5.5 found every planted defect without any skill, so the review skill now carries the contract between requester and reviewer rather than instructions on how to review. The measurements and the vendor guidance behind each cut are in [November evidence](references/harness-evidence-2026-11.md); earlier passes are in the other files under `references/`.
 
-Under Orca, read the worktree note on start or resume and replace it when it disagrees with the repository. Update it at meaningful transitions and before completion as `state: change | command → result @sha | 다음: next action`, set the card's attention flag when the user must act, and verify it saved. Chat and project memory do not replace the note.
+## Development
 
-Report builds one offline HTML file from a shipped template: verdict and unit bar first, then open decisions as a picker that composes a reply, comparison bars, a filterable table, and evidence on demand. Page text follows the user's writing rules or an installed writing skill, with ASD-STE100 wording as the fallback. A stdlib checker blocks text dumps, remote resources, and missing encodings and warns on long sentences, and the rendered page is checked against a short list before delivery. Pages go to `.blackfin/reports/` and their path goes into the worktree note.
-
-See [task classification](references/task-classification.md), [evidence](references/evidence-policy.md), [handoffs](references/handoff-protocol.md), and [the Orca example](references/orca-integration.md) when relevant. Repository-local commands, conventions, and domain rules remain authoritative.
-
-## Versioning and validation
-
-Skill changes are behavioral releases: record them in [CHANGELOG.md](CHANGELOG.md), update `VERSION`, merge reviewed changes to `main`, then tag the tested merge commit. Never move a published tag.
-
-v0.4 through v0.6 change skill wording and add the report skill, not artifact formats: structured artifacts still use `schemaVersion: "0.2.0"`; checkpoints remain `blackfin-checkpoint-v1`. Finish active runs with their selected rules or explicitly replace the contract.
-
-[October evidence](references/harness-evidence-2026-10.md), [September evidence](references/harness-evidence-2026-09.md), and the earlier [harness review](references/harness-review-2026-09.md) record the research and its limits. No release claims a measured speed or quality gain on Blackfin tasks.
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-`skills/` contains installable instructions; `references/` contains policy; `schemas/` and `scripts/` are canonical sources mirrored into the relevant role packages. Tests check schema semantics, checkpoint behavior, package drift, and skill entrypoints (portable frontmatter, size, links, note obligation).
+`python3 -m unittest discover -s tests` checks the skill entrypoints (portable frontmatter, size, resolvable links, no absolute `never` rules) and the report checker. Skill changes are behavioral releases: record them in [CHANGELOG.md](CHANGELOG.md), update `VERSION`, merge reviewed changes to `main`, and tag the tested merge commit. A published tag stays where it is.
