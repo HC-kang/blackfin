@@ -18,7 +18,7 @@ A change is reviewed by someone who did not write it and cannot see why its auth
 - Leave the reviewed checkout as you found it, because other sessions may be working in it: no edits, checkouts, stashes, or new worktrees. Try a base or a mutated version in a scratch copy (`git archive <rev> | tar -x -C <scratch>`). Record the revision and `git status --porcelain` before and after, and say which state your decision covers; if tracked files changed during the review, check the change or return BLOCKED.
 - Each criterion starts at FAIL and passes only on behavior you observed; the handoff shows where to look and proves nothing. Probe beyond the shipped tests, count a new test only if it fails at its assertion without the change, and rerun the author's suite only when its output is missing, stale, or suspect.
 - A later round checks each earlier blocking finding and reviews the repair diff; a defect elsewhere is blocking only if it breaks an acceptance criterion.
-- A finding is blocking when the change breaks a mandatory criterion or behavior that worked before it, and you reproduced the failure. Everything else, including a defect that predates the change, is non-blocking: list at most five, most consequential first, and leave out style.
+- A finding is blocking when a mandatory criterion does not hold or the change breaks behavior that worked before it, and you reproduced the failure. Everything else, including a defect that predates the change and breaks no criterion, is non-blocking: list at most five, most consequential first, and leave out style.
 
 ## Result
 

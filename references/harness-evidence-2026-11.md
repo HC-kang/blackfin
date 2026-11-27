@@ -42,6 +42,8 @@ Reports, same input per arm:
 | v0.8.0 skill, Fable 5.2 | Verdict, unit bar, decision picker with reply line, comparison bars, sortable table; checker PASS | Forced into the result order: a status chip, a seven-segment unit bar, "undo: delete this HTML file"; 669 seconds |
 | v1.0.0 skill | Same components on Fable 5.2 and Opus 5.5; checker PASS | Answer-first headline, a seven-step sequence diagram, value and failure tables; no status chip, decision section, or undo line; checker PASS |
 
+The v1.0.0 row was first measured on a draft. The released report text was rerun on Fable 5.2 once per page: the result page passed the checker with the same components in 181 seconds, and the explanation page again took its order from the content, in 578 seconds.
+
 ## Vendor guidance
 
 | Change | Evidence | Strength |
@@ -66,7 +68,7 @@ Kept, as the things a model cannot infer: when a review is worth a second pass, 
 
 ## Review of this release
 
-A fresh Opus 5.5 reviewer, started without the author's conversation and given the acceptance, the commit, and the commands with their output, returned PASS with no blocking finding at cee574d. Its three non-blocking findings were applied in the next commit. A second fresh reviewer returned FAIL on that commit with two blocking findings: the project memory's current-policy section still linked to a deleted file, and FAIL and BLOCKED could both apply. The second was the same class as a first-round finding of which only one instance had been fixed. The repair orders the three decisions so that exactly one applies and rewrites the current-policy section.
+A fresh Opus 5.5 reviewer, started without the author's conversation and given the acceptance, the commit, and the commands with their output, returned PASS with no blocking finding at cee574d. Its three non-blocking findings were applied in the next commit. A second fresh reviewer returned FAIL on that commit with two blocking findings: the project memory's current-policy section still linked to a deleted file, and FAIL and BLOCKED could both apply. The second was the same class as a first-round finding of which only one instance had been fixed. The repair orders the three decisions so that exactly one applies and rewrites the current-policy section. A third reviewer returned FAIL with one blocking finding of the same class: two undated sections of the project memory still named Atlas and the schemas as current. The second repair marks every section but the current policy as history, adds a test for it, and makes an unmet mandatory criterion blocking whatever its cause, so that one decision always applies.
 
 ## Limits
 

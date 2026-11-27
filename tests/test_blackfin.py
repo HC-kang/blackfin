@@ -37,6 +37,13 @@ class BlackfinTest(unittest.TestCase):
                 if not re.match(r"https?:|mailto:", target):
                     self.assertTrue((page.parent / target).exists(), f"{page.relative_to(ROOT)}: {target}")
 
+    def test_project_memory_marks_everything_but_current_policy_as_history(self):
+        # An undated section reads as a current rule, so each one carries a date or says it is superseded.
+        headings = re.findall(r"^## (.+)$", (ROOT / ".agent/context.md").read_text(), re.M)
+        self.assertEqual("Current policy", headings[0])
+        for heading in headings[1:]:
+            self.assertRegex(heading, r"\d{4}-\d{2}-\d{2}|superseded", heading)
+
     def test_report_check_blocks_text_dumps_and_passes_template(self):
         spec = importlib.util.spec_from_file_location("report_check", ROOT / "skills/blackfin-report/scripts/report_check.py")
         report_check = importlib.util.module_from_spec(spec)

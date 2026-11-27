@@ -5,7 +5,9 @@
 - Since v1.0.0 Blackfin is two skills: `blackfin-vigil` (the review contract for requester and reviewer) and `blackfin-report`. Routing, implementer rules, acceptance writing, and structured JSON runs were removed; do not reintroduce them without usage evidence.
 - Before changing a rule, measure: usage in transcripts, a no-skill baseline, then one change at a time. Evidence for each release is under `references/harness-evidence-*.md`.
 - Orca notes are mandatory at meaningful transitions and completion, including trivial work; the `orca-operator` skill owns them. Chat and this file do not replace them.
-- Dated entries below are history. Files and skills they name may no longer exist.
+- A reviewer does not change the reviewed code, and a claim does not replace observed evidence. A worktree isolates files, not credentials or permissions.
+- Validate a release with `python3 -m unittest discover -s tests`, the Codex skill validator on both skills, and install discovery through the `skills` CLI.
+- Every section below this one is history, dated or marked as superseded. Files and skills it names may no longer exist.
 
 ## Policy through v0.8.0 (superseded by v1.0.0)
 
@@ -13,7 +15,7 @@
 - v0.3 keeps routine low-impact work in one session; requested/required review or weak verification adds fresh Vigil. High-risk/high-uncertainty and explicitly structured runs retain the existing full protocol. Never downgrade an active run around blockers.
 - Orca notes are mandatory at meaningful transitions and completion, including trivial work; chat and this file do not replace them. Continue already-authorized delivery after passing checks/review without inventing another approval stop.
 
-## Historical v0.1 decisions
+## v0.1 decisions (superseded by v1.0.0)
 
 - v0.1.0 is a documentation-and-schema protocol only; Orca remains the execution runtime.
 - Roles are provider-independent: Atlas plans, Forge implements, and Vigil evaluates.
@@ -21,14 +23,14 @@
 - Automated repair defaults to two attempts after the initial Forge implementation, then escalates.
 - Installed skills are self-contained at the decision boundary and keep expanded protocol policy in small skill-local reference cards; repository-level canonical detail lives under `references/`.
 
-## Constraints
+## Constraints through v0.8.0 (superseded by v1.0.0)
 
 - Acceptance criteria remain externally owned by Atlas or the human.
 - Vigil never modifies implementation code, and agent claims never substitute for executable evidence.
 - Orca commands must come from the installed, version-matched `orca-cli` and `orchestration` guides rather than memory.
 - Worktree isolation is not a security sandbox; execution permissions require separate controls.
 
-## Validation
+## Validation through v0.8.0 (superseded by v1.0.0)
 
 - Validate all `SKILL.md` files with the Codex skill validator.
 - Parse and compile all schemas as JSON Schema 2020-12.
