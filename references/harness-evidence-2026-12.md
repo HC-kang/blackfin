@@ -54,19 +54,19 @@ Requesters tried to prevent this by hand. Of 439 review requests, 293 said read-
 - 28 user messages asked why work took long. A Vigil run overlapped only one of them, so reviews were not the main wait.
 - 2026-11-27: no orchestrator; coordination stays outside Blackfin.
 - 2026-12-18: after a change that follows a PASS, rerun the end-to-end checks.
-- 2026-11-12: compare a subagent's findings with the user's earlier decisions before passing them on.
+- 2026-11-12, before the period and still in force: compare a subagent's findings with the user's earlier decisions before passing them on.
 
 ## What changed in v1.1.0
 
 | Evidence | Rule |
 | --- | --- |
-| Messages, server writes, stopped processes, 19 name-based kills | Effects stay inside the scratch copy and the reviewer's own processes; stop by recorded PID |
-| A post-PASS fix broke a deploy | PASS covers the reviewed revision; rerun end-to-end checks and request a new review when a mandatory criterion is touched |
+| Messages, server writes, a stopped test, 19 `pkill` or `killall` calls | Effects stay inside the scratch copy and the reviewer's own processes; stop by recorded PID |
+| A post-PASS fix broke a deploy | PASS covers the reviewed revision only; after any change, rerun the end-to-end checks on the changed path, and request a new review when a mandatory criterion is touched |
 | 41 reviews over 60 minutes, hand-added time limits and approval bans | A time limit per command, no commands that wait for input or approval; a hung command is listed as not verified |
 
 ## Limits
 
-- Calls are `Skill` tool uses with `input.skill` starting with `blackfin-`, timestamped after 2026-11-21. Names in skill listings are not counted.
+- Calls are `Skill` tool uses with `input.skill` starting with `blackfin-`, timestamped from 2026-11-21 through 2026-12-19. Names in skill listings are not counted. Each reviewer subagent loaded the skill once, so the 439 calls, reviewer runs, and review requests are the same runs; the request counts read the first message of each run.
 - Decisions are read from the first 700 characters of the reviewer's last message; 32 could not be read.
 - Repeated rounds of one change and reviews of different changes could not be separated with certainty.
 - The three rules were not tried on a fixture before release. Their evidence is the incidents above, and the requests that already carried the same limits by hand.

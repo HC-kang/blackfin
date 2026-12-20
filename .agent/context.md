@@ -168,6 +168,6 @@
 
 ## v1.1.0 Vigil rules from December use — 2026-12-20
 
-- User decision (2026-12-20): release v1.0.0 (#13, tag `v1.0.0`) and add three Vigil rules as v1.1.0: effects stay inside the scratch copy and the reviewer's own processes, PASS covers the reviewed revision only, and each command has a time limit. Evidence is in `references/harness-evidence-2026-12.md`.
+- User decision (2026-12-20): release v1.0.0 (#13, tag `v1.0.0`) and add three Vigil rules as v1.1.0: effects stay inside the scratch copy and the reviewer's own processes, PASS covers the reviewed revision only (any later change, code or not, gets its end-to-end checks rerun), and each command has a time limit. Evidence is in `references/harness-evidence-2026-12.md`.
 - Mistake: v1.0.0 passed review on 2026-11-27 and stayed on a local branch until 2026-12-20, so four weeks of reviews ran on v0.8.0 (evaluation-card reads, no repair limit). Merge, tag, and install a release in the session that gets its last PASS.
 - Requesters handed over commands with output in 7 of 439 requests and earlier blocking findings in 12. One cause was the user's ticket workflow, which told the requester to give acceptance and the diff only; the user changed that rule on 2026-12-20 and now runs two reviewers of different vendors on each review. Reviewer choice stays in the user's workflow, not in this skill.
