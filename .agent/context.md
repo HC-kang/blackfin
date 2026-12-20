@@ -165,3 +165,9 @@
 - Codex was at its usage limit until 2026-11-29 and Grok was not signed in, so v1.0.0 is verified on Claude Code only.
 - User decision (2026-11-27): no thin orchestrator. The user said an Orca bot ("0호", the control summary that watches the sessions) now does the coordination, so Blackfin keeps review and report only. Do not propose routing or coordination rules for Blackfin again without new evidence.
 - Review rounds for this cut: PASS at cee574d, FAIL at c809957, FAIL at 06710ac, PASS at ff999a0; both repairs used. Mistake, third time since v0.8.0: a repair fixed only the instance the reviewer quoted (the PASS/FAIL overlap but not FAIL/BLOCKED; the current-policy section but not the undated sections). After a FAIL, list every instance of the class before editing, and add a test for the class. Open non-blocking finding: the project-memory test checks headings only.
+
+## v1.1.0 Vigil rules from December use — 2026-12-20
+
+- User decision (2026-12-20): release v1.0.0 (#13, tag `v1.0.0`) and add three Vigil rules as v1.1.0: effects stay inside the scratch copy and the reviewer's own processes, PASS covers the reviewed revision only (any later change, code or not, gets its end-to-end checks rerun), and each command has a time limit. Evidence is in `references/harness-evidence-2026-12.md`.
+- Mistake: v1.0.0 passed review on 2026-11-27 and stayed on a local branch until 2026-12-20, so four weeks of reviews ran on v0.8.0 (evaluation-card reads, no repair limit). Merge, tag, and install a release in the session that gets its last PASS.
+- Requesters handed over commands with output in 7 of 439 requests and earlier blocking findings in 12. One cause was the user's ticket workflow, which told the requester to give acceptance and the diff only; the user changed that rule on 2026-12-20 and now runs two reviewers of different vendors on each review. Reviewer choice stays in the user's workflow, not in this skill.
