@@ -2,11 +2,20 @@
 
 ## Current policy
 
-- Use the current release's skills and [task classification](../references/task-classification.md) for routing; dated entries below are historical evidence, not additional current mandates.
+- Since v1.0.0 Blackfin is two skills: `blackfin-vigil` (the review contract for requester and reviewer) and `blackfin-report`. Routing, implementer rules, acceptance writing, and structured JSON runs were removed; do not reintroduce them without usage evidence.
+- Before changing a rule, measure: usage in transcripts, a no-skill baseline, then one change at a time. Evidence for each release is under `references/harness-evidence-*.md`.
+- Orca notes are mandatory at meaningful transitions and completion, including trivial work; the `orca-operator` skill owns them. Chat and this file do not replace them.
+- A reviewer does not change the reviewed code, and a claim does not replace observed evidence. A worktree isolates files, not credentials or permissions.
+- Validate a release with `python3 -m unittest discover -s tests`, the Codex skill validator on both skills, and install discovery through the `skills` CLI.
+- Every section below this one is history, dated or marked as superseded. Files and skills it names may no longer exist.
+
+## Policy through v0.8.0 (superseded by v1.0.0)
+
+- Use the current release's skills and task classification (`references/task-classification.md`, removed in v1.0.0) for routing; dated entries below are historical evidence, not additional current mandates.
 - v0.3 keeps routine low-impact work in one session; requested/required review or weak verification adds fresh Vigil. High-risk/high-uncertainty and explicitly structured runs retain the existing full protocol. Never downgrade an active run around blockers.
 - Orca notes are mandatory at meaningful transitions and completion, including trivial work; chat and this file do not replace them. Continue already-authorized delivery after passing checks/review without inventing another approval stop.
 
-## Historical v0.1 decisions
+## v0.1 decisions (superseded by v1.0.0)
 
 - v0.1.0 is a documentation-and-schema protocol only; Orca remains the execution runtime.
 - Roles are provider-independent: Atlas plans, Forge implements, and Vigil evaluates.
@@ -14,14 +23,14 @@
 - Automated repair defaults to two attempts after the initial Forge implementation, then escalates.
 - Installed skills are self-contained at the decision boundary and keep expanded protocol policy in small skill-local reference cards; repository-level canonical detail lives under `references/`.
 
-## Constraints
+## Constraints through v0.8.0 (superseded by v1.0.0)
 
 - Acceptance criteria remain externally owned by Atlas or the human.
 - Vigil never modifies implementation code, and agent claims never substitute for executable evidence.
 - Orca commands must come from the installed, version-matched `orca-cli` and `orchestration` guides rather than memory.
 - Worktree isolation is not a security sandbox; execution permissions require separate controls.
 
-## Validation
+## Validation through v0.8.0 (superseded by v1.0.0)
 
 - Validate all `SKILL.md` files with the Codex skill validator.
 - Parse and compile all schemas as JSON Schema 2020-12.
@@ -143,3 +152,16 @@
 - Baseline comparison (1 run per arm): with a pre-existing `fmt_pct` defect outside the repair diff, old Vigil marked it blocking (Codex FAIL, Claude BLOCKED) and new Vigil marked it non-blocking in both CLIs; both Claude arms also caught an acceptance overlap the fixture introduced at `pct(-1, 0)`, which new Codex missed. Report wording in Codex without user rules: old skill wrote 14 body sentences in 합니다체; new skill wrote 8 in 한다체 with hints in 합니다체, and moved the undo path next to the commit.
 - Mistake: the first repair fixed only the two strings Vigil quoted, and round 2 found the same class in script-written button text. When a finding names a class, sweep every instance (static markup and strings the script writes) and add a class-level test.
 - Vigil rounds: Codex FAIL (decision-option register), Claude FAIL (button feedback `복사됨`), Codex PASS at a710f2b. Two repairs used. `codex exec -C <scratch>` needs `--skip-git-repo-check` outside a Git repository.
+
+## v1.0.0 essence cut — 2026-11-27
+
+- User request: make Blackfin work well on Fable 5.2 and newer by removing what is not needed. Decision basis was usage first, then ablation, then vendor guidance; details in `references/harness-evidence-2026-11.md`.
+- Usage mining pattern (reusable): count `"name":"Skill","input":{"skill":"<name>"` in `~/.claude/projects/**/*.jsonl`, and include `*/subagents/*.jsonl`. The first count without subagent files showed Vigil at 0 runs; the real number was 34. Skill names also appear in every session's skill listing, so plain name matches are not usage. For Codex, count reads of `skills/<name>/SKILL.md` and exclude your own test directories.
+- Findings: Vigil 34 subagent runs in one week (ticket workflow), report 11 sessions, orchestrator 1, Forge and Atlas 0, no structured artifact since 2026-09-12. 26 of 34 routine reviewers still read the structured evaluation card, so a pointer to unused machinery costs real reads.
+- Ablation: Fable 5.2 and Opus 5.5 find planted defects without any skill; the skill's value is the contract (decision meaning, blocking definition, round scope, state identity, result form). On Haiku 5.5 the skill still improved detection.
+- Mistake: the first v1.0.0 draft wrote "a difference in `git status --porcelain` makes the result BLOCKED". Fable 5.2 and Opus 5.5 obeyed it literally and returned BLOCKED on a passing change because a concurrent run created `__pycache__`. Write state rules about tracked files, with the reason, and leave the judgment to the reviewer. The test suite now rejects the word "never" in skill bodies.
+- The v0.8.0 report skill forced an explanation page into the result order (status chip, unit bar, "undo: delete this HTML file"). A fixed page order needs a stated scope.
+- Environment: Claude and Codex homes are now Orca-managed (`CLAUDE_CONFIG_DIR`, `CODEX_HOME` under `~/Library/Application Support/orca/...`); `skills` and `projects` there are symlinks to `~/.claude`. The Codex Orca hook now fires in real sessions (hook line seen in 8 of 34), so the October `/hooks` trust item is closed. `claude -p --disable-slash-commands` gives a clean no-skill arm; in zsh, `for e in "a 1"; set -- $e` does not split words.
+- Codex was at its usage limit until 2026-11-29 and Grok was not signed in, so v1.0.0 is verified on Claude Code only.
+- User decision (2026-11-27): no thin orchestrator. The user said an Orca bot ("0호", the control summary that watches the sessions) now does the coordination, so Blackfin keeps review and report only. Do not propose routing or coordination rules for Blackfin again without new evidence.
+- Review rounds for this cut: PASS at cee574d, FAIL at c809957, FAIL at 06710ac, PASS at ff999a0; both repairs used. Mistake, third time since v0.8.0: a repair fixed only the instance the reviewer quoted (the PASS/FAIL overlap but not FAIL/BLOCKED; the current-policy section but not the undated sections). After a FAIL, list every instance of the class before editing, and add a test for the class. Open non-blocking finding: the project-memory test checks headings only.

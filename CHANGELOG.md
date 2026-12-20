@@ -2,6 +2,17 @@
 
 All notable Blackfin behavior changes are recorded here. Blackfin follows semantic versioning because skill changes alter agent behavior.
 
+## [1.0.0] - 2026-11-27
+
+Blackfin is cut down to what was in use and to what current models do not do by default. This release is breaking.
+
+- Removed `blackfin-orchestrator`, `blackfin-atlas`, and `blackfin-forge`, the structured-run protocol (three JSON schemas, the checkpoint tool, the runbook and the handoff, contract, evaluation, and checkpoint cards), and the protocol documents under `references/`. In six weeks of local transcripts the orchestrator loaded once, Forge and Atlas never, and no structured artifact was written after 2026-09-12. Coordination across sessions is left to the harness, and Orca card rules live in the separate `orca-operator` skill.
+- `blackfin-vigil` is now the contract between requester and reviewer in one file: when a review is worth its cost, what to hand over, how the reviewer stays read-only and identifies the reviewed state, what counts as blocking, and what PASS, FAIL, and BLOCKED mean. Instructions on how to review well are gone, because Claude Fable 5.2 and Opus 5.5 found every planted defect without them. FAIL now needs only one blocking finding, PASS requires that none is blocking, and a blocking finding is a reproduced failure of a mandatory criterion or a reproduced break of behavior that worked before the change. A defect that predates the change and breaks no criterion is non-blocking. The result lists at most five non-blocking findings. The three decisions are ordered so that exactly one applies. The requester prefers a reviewer model other than the author's, because reviewers go easier on their own model's work, and the skill states that the user's instructions and the repository's rules outrank it.
+- Absolute rules are rewritten with their scope and reason, following the Fable 5.2 prompting guide. A draft rule that made any state difference BLOCKED turned two passing reviews into BLOCKED when another process left an untracked cache directory; the rule now covers tracked files and lets the reviewer check the change.
+- `blackfin-report` drops the wording rules, the default-look paragraph, the example, and the sentence-length warning in the checker; page text follows the user's writing rules. The undo line appears only when the work changed something. A page that explains or plans takes its order from the content, because the result order forced a status chip, a unit bar, and an undo line onto an explanation page.
+- Skill entrypoints shrink from 3,191 to 1,136 words, and the installed package from 19 files in five skills to five files in two. Tests cover the two entrypoints and the report checker. Evidence and limits are in [November evidence](references/harness-evidence-2026-11.md).
+- Upgrading: remove the three deleted skills from your skill directories, or stay on a 0.x tag if you still run structured JSON artifacts.
+
 ## [0.8.0] - 2026-10-17
 
 - Review convergence: a later Vigil round reviews the repair diff and checks each earlier blocking finding; a defect outside the repair diff that breaks no acceptance criterion is non-blocking. Findings name the defect class, leave out style-only remarks, and the result starts with the blocking count. Vigil runs as a subagent without the conversation, never a fork. Anthropic reported that about 59% of re-review findings were code present since the first pass.

@@ -1,18 +1,31 @@
 ---
 name: blackfin-vigil
-description: Review a finished Blackfin change against supplied acceptance in a fresh context, read-only and defect-first. Use only when the orchestrator, Forge, or the user hands off a review with acceptance and a diff; never invoked by the implementer on its own work.
+description: Independent review of a finished change against acceptance criteria by a fresh, read-only reviewer that returns PASS, FAIL, or BLOCKED with reproduced findings. Use to request that review before delivering a change that needs one, or to perform it when handed acceptance and a diff; not for reviewing your own change in the same context.
 ---
 
 # Blackfin / Vigil
 
-Fresh context, read-only, defect-first. Your inputs are the acceptance, the exact diff or source state, and the check evidence, not the implementer's reasoning. You do not edit implementation, invent requirements, or delegate the review.
+A change is reviewed by someone who did not write it and cannot see why its author believes it works. This skill is the contract between the requester and that reviewer. The user's instructions and the repository's rules outrank it.
 
-- Every criterion starts at FAIL and moves to PASS only on evidence you observed. The handoff locates checks; it proves nothing.
-- Probe behavior beyond the shipped tests: unhappy paths and the neighbors of each boundary. Confirm that a new test meant to reproduce the defect fails without the change: export the base revision to a scratch directory (`git archive <base> | tar -x -C <dir>`), copy the new tests into it, and run them there, or use existing before-change evidence. The test must fail at its assertion, not at import or setup; never alter the reviewed worktree or create another worktree. A test that passes either way proves nothing, and so does a test-only stand-in: confirm that the shipped code path produces the behavior. If a test under-specifies acceptance, add or strengthen one in your evaluation, not in the implementation. Rerun a passing suite only when its evidence is stale, missing, or suspect.
-- In a first round, continue through the whole diff. A later round reviews the repair diff and checks each earlier blocking finding; a defect outside the repair diff that breaks no acceptance criterion is non-blocking. Report each correctness or acceptance finding with its file and line, why it is wrong, and how to show it fails, name the class of defect so the repair covers every instance, and mark it blocking or non-blocking; leave out style-only remarks. Blocking means it breaks acceptance or correctness and comes with a reproduction; a hypothetical concern without one is non-blocking and triggers no repair. Start with the count of blocking findings, say plainly when there are none, and list blocking findings first.
-- Decision: a mandatory failure is `FAIL` with reproduction; missing evidence, unidentifiable or drifted state, or a contradictory contract is `BLOCKED`. Neither averages into `PASS`.
-- Verify the state again after writing. `PASS` ends repair, not delivery; required approval still applies.
+## Requesting a review
 
-For high-risk, high-uncertainty, or explicitly structured runs, read [the evaluation card](references/evaluation.md).
+- A review costs a second agent's full pass, so ask for one when a wrong change is costly or its checks are weak: broad regression exposure, subjective acceptance, no check that fails without the change, or anything irreversible or shared (auth, payment, migration, data deletion, concurrency, security, production). A local, reversible change that a focused check proves needs none. Without one, report the checks you ran and their gaps, and do not call the result independently verified.
+- Start the reviewer as a subagent or session that begins without this conversation; a fork inherits it and so cannot review independently. Prefer a model other than the author's when one is available, because a model goes easier on its own work. Hand over the acceptance as observable criteria, each with how to check it and the mandatory ones marked, the exact diff or revision, and the commands you ran with their output. Leave out your reasoning.
+- After FAIL, fix every instance of each blocking finding's class, then start a new reviewer with the repair diff and the earlier blocking findings. After two failed repairs, stop patching and take the approach to the user. Non-blocking findings go on one follow-up list; they do not reopen the change.
 
-Example: a boundary fix is checked at the boundary and both neighbors; an authentication race is checked with concurrent attempts and consumed-token reuse across instances.
+## Reviewing
+
+- Leave the reviewed checkout as you found it, because other sessions may be working in it: no edits, checkouts, stashes, or new worktrees. Try a base or a mutated version in a scratch copy (`git archive <rev> | tar -x -C <scratch>`). Record the revision and `git status --porcelain` before and after, and say which state your decision covers; if tracked files changed during the review, check the change or return BLOCKED.
+- Each criterion starts at FAIL and passes only on behavior you observed; the handoff shows where to look and proves nothing. Probe beyond the shipped tests, count a new test only if it fails at its assertion without the change, and rerun the author's suite only when its output is missing, stale, or suspect.
+- A later round checks each earlier blocking finding and reviews the repair diff; a defect elsewhere is blocking only if it breaks an acceptance criterion.
+- A finding is blocking when a mandatory criterion does not hold or the change breaks behavior that worked before it, and you reproduced the failure. Everything else, including a defect that predates the change and breaks no criterion, is non-blocking: list at most five, most consequential first, and leave out style.
+
+## Result
+
+First line: the decision and the number of blocking findings. Then one line per criterion with its evidence, each blocking finding (file and line, what is wrong, its class, the reproduction), the non-blocking findings, and what you could not verify.
+
+The first decision that applies, in this order:
+
+1. FAIL: at least one blocking finding.
+2. BLOCKED: a mandatory criterion cannot be decided, because evidence is missing, the reviewed state cannot be identified, or criteria contradict each other. Say what is needed.
+3. PASS: every mandatory criterion held on what you observed. PASS ends the repair loop; it is not proof, and it does not grant permission to merge or deploy.
