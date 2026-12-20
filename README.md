@@ -14,13 +14,13 @@ Both skills state only what a current model does not do by default. The user's i
 Node.js/npm is required for the installer. The report checker needs Python 3.
 
 ```bash
-npx --yes skills@latest add https://github.com/HC-kang/blackfin/tree/v1.0.0 \
+npx --yes skills@latest add https://github.com/HC-kang/blackfin/tree/v1.1.0 \
   --skill blackfin-vigil --skill blackfin-report \
   --agent codex claude-code --global --yes
 npx --yes skills@latest list --global
 ```
 
-The example targets Codex and Claude Code; replace `--agent` with the clients you use. Rerun the command to update. Use the repository URL without `/tree/v1.0.0` only to follow development on `main`.
+The example targets Codex and Claude Code; replace `--agent` with the clients you use. Rerun the command to update. Use the repository URL without `/tree/v1.1.0` only to follow development on `main`.
 
 Upgrading from 0.x: 1.0 removes `blackfin-orchestrator`, `blackfin-atlas`, and `blackfin-forge`. Remove their installed copies with `npx --yes skills@latest remove blackfin-orchestrator blackfin-atlas blackfin-forge --global`, or keep installing a 0.x tag if you still run structured JSON artifacts.
 
